@@ -1,0 +1,91 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   shared.css
+   Global reusable primitives: buttons and form fields.
+   Import this in any component that needs .btn or .field-* classes.
+───────────────────────────────────────────────────────────────────────────── */
+
+/* ── Button base ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: background 0.15s, box-shadow 0.15s, opacity 0.15s;
+  white-space: nowrap;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Primary */
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent) 85%, #000);
+  box-shadow: var(--shadow);
+}
+
+/* Ghost */
+.btn-ghost {
+  background: transparent;
+  color: var(--text-h);
+  border: 1.5px solid var(--border);
+}
+.btn-ghost:not(:disabled):hover {
+  background: var(--social-bg);
+}
+
+/* Size modifier */
+.btn-sm {
+  padding: 6px 14px;
+  font-size: 13px;
+}
+
+/* ── Form fields ── */
+.field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 4px;
+  margin-top: 14px;
+}
+
+.field-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  border-radius: 7px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--text-h);
+  font-size: 14px;
+  font-family: var(--sans);
+  transition: border-color 0.15s;
+  outline: none;
+}
+.field-input:focus {
+  border-color: var(--accent);
+}
+.field-input::placeholder {
+  color: color-mix(in srgb, var(--text) 55%, transparent);
+}
+.field-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.field-error {
+  font-size: 13px;
+  color: #e53935;
+  margin: 8px 0 0;
+}

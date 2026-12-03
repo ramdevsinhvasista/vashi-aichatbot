@@ -1,0 +1,55 @@
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 24px;
+  box-sizing: border-box;
+  backdrop-filter: blur(2px);
+}
+
+.confirm-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 32px 28px 28px;
+  width: 100%;
+  max-width: 340px;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.1),
+    0 24px 48px rgba(0, 0, 0, 0.12);
+}
+
+.confirm-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-h);
+  margin: 0 0 10px;
+}
+
+.confirm-message {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.55;
+  margin: 0 0 24px;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+/* Danger variant — red confirm button */
+.btn-danger {
+  background: #e53935;
+  color: #fff;
+  border: none;
+}
+.btn-danger:not(:disabled):hover {
+  background: #c62828;
+  box-shadow: var(--shadow);
+}

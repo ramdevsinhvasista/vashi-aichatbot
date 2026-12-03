@@ -1,0 +1,133 @@
+/* TodayView.css — shared shell + table styles used by TodayView and MonthView */
+
+.tv-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: #0f1117;
+}
+
+/* ── Header ───────────────────────────────────────────────────────────────── */
+.tv-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid #2a2d38;
+  flex-shrink: 0;
+}
+
+.tv-header-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #f0f0f5;
+}
+
+.tv-header-icon { font-size: 18px; }
+
+.tv-header-date {
+  font-size: 12px;
+  color: #6b6e82;
+}
+
+/* ── Summary strip ────────────────────────────────────────────────────────── */
+.tv-summary {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid #2a2d38;
+  flex-shrink: 0;
+}
+
+.tv-summary-cell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border-right: 1px solid #2a2d38;
+}
+.tv-summary-cell:last-child { border-right: none; }
+
+.tv-summary-label {
+  font-size: 11px;
+  color: #6b6e82;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.tv-summary-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f0f0f5;
+}
+
+.tv-summary-amount {
+  color: #fb923c;
+}
+
+/* ── Scrollable table wrapper ─────────────────────────────────────────────── */
+.tv-list-wrap {
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* ── Table ────────────────────────────────────────────────────────────────── */
+.tv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.tv-th {
+  position: sticky;
+  top: 0;
+  background: #1c1e26;
+  color: #6b6e82;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 8px 10px;
+  text-align: center;
+  border-bottom: 1px solid #2a2d38;
+  white-space: nowrap;
+}
+
+.tv-th-left  { text-align: left; }
+.tv-th-right { text-align: right; }
+
+.tv-tr-even { background: #0f1117; }
+.tv-tr-odd  { background: #13151c; }
+
+.tv-tr-even:hover,
+.tv-tr-odd:hover { background: rgba(251,146,60,0.06); }
+
+.tv-td {
+  padding: 8px 10px;
+  color: #d0d2de;
+  border-bottom: 1px solid #1e2029;
+  vertical-align: middle;
+}
+
+.tv-td-num    { color: #6b6e82; text-align: center; width: 36px; }
+.tv-td-name   { text-align: left; font-weight: 500; color: #f0f0f5; }
+.tv-td-center { text-align: center; }
+.tv-td-right  { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ── Footer totals row ────────────────────────────────────────────────────── */
+.tv-foot { background: #1c1e26 !important; }
+
+.tv-foot-qty {
+  color: #f0f0f5;
+  font-weight: 700;
+}
+
+.tv-foot-amount {
+  color: #fb923c;
+  font-weight: 700;
+  font-size: 14px;
+}

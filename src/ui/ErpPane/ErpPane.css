@@ -1,0 +1,46 @@
+/* ErpPane — horizontal layout: NavBar | content */
+.erp-pane {
+  display: flex;
+  flex-direction: row;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Content area fills remaining space — no padding, let views own their layout */
+.erp-pane-content {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ── Stub placeholder for unbuilt tabs ──────────────────────────────────── */
+.erp-pane-stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: 1;
+  height: 100%;
+  text-align: center;
+  padding: 32px;
+  box-sizing: border-box;
+}
+
+.erp-pane-stub-icon {
+  font-size: 40px;
+}
+
+.erp-pane-stub-label {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.erp-pane-stub-hint {
+  font-size: 13px;
+  color: var(--text);
+  margin: 0;
+}

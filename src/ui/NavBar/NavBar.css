@@ -1,0 +1,86 @@
+/* ── Vertical nav bar ────────────────────────────────────────────────────── */
+.nav-bar {
+  display: flex;
+  flex-direction: column;
+  width: 80px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 97%, var(--border));
+  overflow: hidden;
+  transition: width 0.2s ease;
+  height: 100%;
+}
+
+/* Nav items area fills remaining space */
+.nav-bar-items {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+  gap: 2px;
+}
+
+/* Individual tab button */
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 4px;
+  margin: 0 6px;
+  border-radius: 8px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  text-align: center;
+  line-height: 1.2;
+  transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
+  overflow: hidden;
+  width: calc(100% - 12px);
+}
+
+.nav-item:hover {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.nav-item.active {
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Icon inside each tab */
+.nav-item-icon {
+  font-size: 20px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* Label — hidden on collapsed, shown expanded */
+.nav-item-label {
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* ── Bottom section — logout ─────────────────────────────────────────────── */
+.nav-bar-bottom {
+  padding: 8px 6px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.nav-item-logout {
+  color: #e53935;
+}
+.nav-item-logout:hover {
+  background: rgba(229, 57, 53, 0.1);
+  color: #c62828;
+}
