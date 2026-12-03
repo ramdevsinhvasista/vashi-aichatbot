@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import type { CustomerProfile } from '../../harness/services/CustomerProfile/CustomerProfileService'
 import { fetchCustomerProfile } from '../../harness/services/CustomerProfile/CustomerProfileService'
-import type { HarnessSession } from '../../harness/HarnessEngine'
-import { initializeCopilotHarness } from '../../harness/HarnessEngine'
-import type { UserSession } from '../../harness/tools/SessionTool'
+import type { HarnessSession } from '../../harness/Phase1/HarnessEngine'
+import { initializeCopilotHarness } from '../../harness/Phase1/HarnessEngine'
+import type { UserSession } from '../../harness/Phase1/tools/SessionTool'
 import type { NavTab } from '../NavBar/NavBar'
-import { check11AmCutoffs } from '../../harness/tools/CustomerProfileTool'
+import { check11AmCutoffs } from '../../harness/Phase1/tools/CustomerProfileTool'
 import './HomeView.css'
 
 // ── Cutoff badge ──────────────────────────────────────────────────────────────

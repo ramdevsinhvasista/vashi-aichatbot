@@ -14,12 +14,12 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
-import type { UserSession } from '../../harness/tools/SessionTool'
-import type { BridgeTrace, AgentManifest, TurnResponse, ResolutionTier } from '../../harness/bridge/AgentBridge'
-import type { HarnessSession } from '../../harness/HarnessEngine'
+import type { UserSession } from '../../harness/Phase1/tools/SessionTool'
+import type { BridgeTrace, AgentManifest, TurnResponse, ResolutionTier } from '../../harness/Phase1/bridge/AgentBridge'
+import type { HarnessSession } from '../../harness/Phase1/HarnessEngine'
 import type { NavTab } from '../NavBar/NavBar'
-import { classifyLLMEligibility } from '../../harness/llm/LLMEligibilityClassifier'
-import type { CutoffAlertLevel } from '../../harness/agents/GreetingAgent'
+import { classifyLLMEligibility } from '../../harness/Phase1/llm/LLMEligibilityClassifier'
+import type { CutoffAlertLevel } from '../../harness/Phase1/agents/GreetingAgent'
 import '../shared.css'
 import './ChatPane.css'
 

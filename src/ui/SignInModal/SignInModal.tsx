@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { UserSession } from '../../harness/tools/SessionTool'
+import type { UserSession } from '../../harness/Phase1/tools/SessionTool'
 import '../shared.css'
 import './SignInModal.css'
 

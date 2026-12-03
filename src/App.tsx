@@ -7,8 +7,8 @@
  */
 import { useState } from 'react'
 import './App.css'
-import type { HarnessSession } from './harness/HarnessEngine'
-import { SessionTool, type UserSession } from './harness/tools/SessionTool'
+import type { HarnessSession } from './harness/Phase1/HarnessEngine'
+import { SessionTool, type UserSession } from './harness/Phase1/tools/SessionTool'
 import type { CustomerProfile } from './harness/services/CustomerProfile/CustomerProfileService'
 import ChatPane from './ui/ChatPane/ChatPane'
 import ConfirmDialog from './ui/ConfirmDialog/ConfirmDialog'

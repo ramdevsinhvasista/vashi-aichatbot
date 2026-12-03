@@ -115,7 +115,7 @@
     "virtualAccountNumber": "",
     "walkinCustomer": "N",
     "walletCustomer": "N",
-    "cutOffTime": "11:00 pm"
+    "cutOffTime": "11:59 pm"
   },
   "customerReplenishLevel": 0,
   "deliveryInstructionTypes": [],

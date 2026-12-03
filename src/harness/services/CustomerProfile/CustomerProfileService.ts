@@ -10,7 +10,7 @@ import type { CustomerProfile }         from './Models/CustomerProfile'
 import type { CustomerProfileResponse } from './Models/CustomerProfileResponse'
 import responseJson                     from './CustomerProfileResponse.json'
 
-const SIMULATED_DELAY_MS = import.meta.env.DEV ? 800 : 3000
+const SIMULATED_DELAY_MS = 3000
 export const API_URL     = '/api/customer/profile'   // set when backend is ready
 
 // ── Parser ────────────────────────────────────────────────────────────────────

@@ -1,6 +1,6 @@
-import type { HarnessSession } from '../../harness/HarnessEngine'
+import type { HarnessSession } from '../../harness/Phase1/HarnessEngine'
 import type { CustomerProfile } from '../../harness/services/CustomerProfile/CustomerProfileService'
-import type { UserSession } from '../../harness/tools/SessionTool'
+import type { UserSession } from '../../harness/Phase1/tools/SessionTool'
 import type { NavTab } from '../NavBar/NavBar'
 import AuthGate from '../AuthGate/AuthGate'
 import HomeView from '../HomeView/HomeView'
