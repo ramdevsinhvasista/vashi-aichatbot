@@ -1,24 +1,32 @@
-import { registerBootstrapAgent } from "./agents/bootstrap_agent/BootstrapAgent";
-import { toolRegistry } from "./registry/ToolRegistry";
-import { agentRegistry } from "./registry/AgentRegistry";
-import { registerGreetingAgent } from "../Phase2/agents/greeting_agent/GreetingAgent";
+import 'dotenv/config';
+import { mastra } from '../../mastra/index';
 
-async function main() {
-    registerBootstrapAgent();
-    registerGreetingAgent();
+async function runMastraWalkthrough() {
+  console.log('=== VAShi Implementation #1: Mastra Framework ===\n');
 
-    console.log('Tool Catalog:', toolRegistry.listCatalog());
-    console.log('Agent Catalog:', agentRegistry.listAgents());
+  // 1. Test BootstrapAgent (11:00 AM Cut-off & 1-to-M Tool Isolation check)
+  const bootstrapAgent = mastra.getAgent('bootstrapAgent');
+  const cutoffRes = await bootstrapAgent.generate(
+    'Check my 11 AM cut-off time and indent exposure'
+  );
+  console.log('------------------ [BootstrapAgent] -----------------------------');
+  console.log('Prompt : Check my 11 AM cut-off time and indent exposure');
+  console.log(cutoffRes.text, '\n');
+  console.log(cutoffRes.toolResults, '\n');
 
-    // Fetch the registered instance from the registry and run
-    const agent = agentRegistry.get('greeting-agent');
-    const response = await agent.generate('Hey');
-
-    console.log('--- RESPONSE ---');
-    console.log('Response:', response.text);
-    console.log('Usage:', response.usage);
-    // console.log('Steps:', response.steps);
-    console.log('Steps:', response.toolResults);
+  // 2. Test GreetingAgent (Session + Time + Customer Profile + Cut-off)
+  const greetingAgent = mastra.getAgent('greetingAgent');
+  const greetingRes = await greetingAgent.generate(
+    'Generate my session greeting for today'
+  );
+  
+  console.log('-------------------- [GreetingAgent] ----------------------------');
+  console.log('Generate my session greeting for today');
+  console.log(greetingRes.text, '\n');
+  console.log(greetingRes.toolResults, '\n');
 }
 
-main();
+runMastraWalkthrough().catch((err) => {
+  console.error('Mastra Walkthrough Error:', err);
+  process.exit(1);
+})

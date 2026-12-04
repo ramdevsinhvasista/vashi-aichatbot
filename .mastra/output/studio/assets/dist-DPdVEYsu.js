@@ -1,0 +1,1 @@
+export{t as json,n as jsonLanguage}from"./dist-DIi1WZU_.js";

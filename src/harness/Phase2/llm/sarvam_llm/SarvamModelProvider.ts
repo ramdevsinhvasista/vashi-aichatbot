@@ -7,7 +7,7 @@ import process from 'node:process';
 const sarvam = createOpenAICompatible({
     name: 'sarvam',
     baseURL: process.env.VITE_SARVAM_ENDPOINT ?? '',
-    apiKey: process.env.VITE_SARVAM_API_KEY,
+    apiKey: process.env.SARVAM_API_KEY,
 });
 
 export const sarvamModel = sarvam.chatModel(process.env.VITE_SARVAM_MODEL ?? '');
