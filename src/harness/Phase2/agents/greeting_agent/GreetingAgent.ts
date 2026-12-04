@@ -1,14 +1,62 @@
 import { sarvamModel } from '../../llm/sarvam_llm/SarvamModelProvider';
 import { toolRegistry } from '../../registry/ToolRegistry';
 import { agentRegistry } from '../../registry/AgentRegistry';
-import { customerProfileTool } from '../../tools/CustomerInfoTool';
+import { identityTool } from '../../tools/IdentityTool';
 import { timeAwarenessTool } from '../../tools/TimeAwarenessTool';
-import { cutoffTimeTool } from '../../tools/CheckCutOffTool';
+import { cutoffTool } from '../../tools/CutoffTool';
 
 export const GREETING_AGENT_ID = 'greeting-agent';
 
+export interface OfflineGreetingResult {
+  message: string;
+  cutoffAlert: 'none' | 'warning' | 'danger';
+  cutoffTimeDisplay: string;
+  minutesUntilCutoff: number;
+}
+
+/**
+ * Deterministic 0-token greeting using Phase 2 tools directly (no LLM call).
+ */
+export async function runOfflineGreeting(isRepeatedSession = false): Promise<OfflineGreetingResult> {
+  const [identity, cutoff] = await Promise.all([
+    identityTool.execute!({} as never, {} as never) as Promise<{
+      customerName: string;
+      cutOffTime: string;
+    }>,
+    cutoffTool.execute!({} as never, {} as never) as Promise<{
+      isPastCutoff: boolean;
+      minutesUntilCutoff: number;
+      severity: 'SAFE' | 'WARNING' | 'DANGER' | 'EXPIRED';
+      display: { cutoffTime: string; cutoffLine: string };
+    }>,
+  ]);
+
+  const timeRes = (await timeAwarenessTool.execute!(
+    { customerName: identity.customerName, isRepeatedSession },
+    {} as never,
+  )) as { salutationLine: string };
+
+  const cutoffAlert: 'none' | 'warning' | 'danger' =
+    cutoff.severity === 'EXPIRED' || cutoff.severity === 'DANGER'
+      ? 'danger'
+      : cutoff.severity === 'WARNING'
+        ? 'warning'
+        : 'none';
+
+  const message = cutoff.display.cutoffLine
+    ? `${timeRes.salutationLine}\n${cutoff.display.cutoffLine}`
+    : timeRes.salutationLine;
+
+  return {
+    message,
+    cutoffAlert,
+    cutoffTimeDisplay: cutoff.display.cutoffTime,
+    minutesUntilCutoff: cutoff.minutesUntilCutoff,
+  };
+}
+
 export function registerGreetingAgent() {
-  toolRegistry.register('customerProfileTool', customerProfileTool, {
+  toolRegistry.register('customerProfileTool', identityTool, {
     domain: 'PROFILE',
     allowedAgentIDs: [GREETING_AGENT_ID],
   });
@@ -16,7 +64,7 @@ export function registerGreetingAgent() {
     domain: 'SYSTEM',
     allowedAgentIDs: [GREETING_AGENT_ID],
   });
-  toolRegistry.register('cutOffTimeTool', cutoffTimeTool, {
+  toolRegistry.register('cutOffTimeTool', cutoffTool, {
     domain: 'ORDERS',
     allowedAgentIDs: [GREETING_AGENT_ID],
   });

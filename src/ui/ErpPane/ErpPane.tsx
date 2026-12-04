@@ -1,6 +1,6 @@
-import type { HarnessSession } from '../../harness/Phase1/HarnessEngine'
+import type { CopilotSession } from '../../harness/WorkflowGateway'
 import type { CustomerProfile } from '../../harness/services/CustomerProfile/CustomerProfileService'
-import type { UserSession } from '../../harness/Phase1/tools/SessionTool'
+import type { UserSession } from '../../harness/shared/SessionTool'
 import type { NavTab } from '../NavBar/NavBar'
 import AuthGate from '../AuthGate/AuthGate'
 import HomeView from '../HomeView/HomeView'
@@ -15,7 +15,7 @@ interface ErpPaneProps {
   onTabChange: (tab: NavTab) => void
   onSignIn: () => void
   onLogout: () => void
-  onHarnessReady?: (session: HarnessSession) => void
+  onHarnessReady?: (session: CopilotSession) => void
   onProfileReady?: (profile: CustomerProfile) => void
   profile: CustomerProfile | null
 }
@@ -31,7 +31,7 @@ function TabContent({
   session: UserSession
   activeTab: NavTab
   profile: CustomerProfile | null
-  onHarnessReady?: (session: HarnessSession) => void
+  onHarnessReady?: (session: CopilotSession) => void
   onProfileReady?: (profile: CustomerProfile) => void
   onTabChange: (tab: NavTab) => void
 }) {

@@ -1,12 +1,12 @@
 import { sarvamModel } from "../../llm/sarvam_llm/SarvamModelProvider";
-import { cutoffTimeTool } from "../../tools/CheckCutOffTool";
+import { cutoffTool } from "../../tools/CutoffTool";
 import { toolRegistry } from "../../registry/ToolRegistry";
 import { agentRegistry } from "../../registry/AgentRegistry";
 
 export const BOOTSTRAP_AGENT_ID = 'bootstrap-agent';
 
 export function registerBootstrapAgent() {
-    toolRegistry.register('checkCutoffTool', cutoffTimeTool, {
+    toolRegistry.register('checkCutoffTool', cutoffTool, {
         domain:'ORDERS',
         allowedAgentIDs: ['bootstrap-agent']
     });

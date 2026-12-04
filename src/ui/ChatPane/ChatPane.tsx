@@ -14,12 +14,17 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
-import type { UserSession } from '../../harness/Phase1/tools/SessionTool'
-import type { BridgeTrace, AgentManifest, TurnResponse, ResolutionTier } from '../../harness/Phase1/bridge/AgentBridge'
-import type { HarnessSession } from '../../harness/Phase1/HarnessEngine'
+import type { UserSession } from '../../harness/shared/SessionTool'
+import type {
+  BridgeTrace,
+  AgentManifest,
+  TurnResponse,
+  ResolutionTier,
+  CutoffAlertLevel,
+} from '../../harness/shared/copilotTypes'
+import type { CopilotSession } from '../../harness/WorkflowGateway'
 import type { NavTab } from '../NavBar/NavBar'
-import { classifyLLMEligibility } from '../../harness/Phase1/llm/LLMEligibilityClassifier'
-import type { CutoffAlertLevel } from '../../harness/Phase1/agents/GreetingAgent'
+import { classifyLLMEligibility } from '../../harness/shared/copilotTypes'
 import '../shared.css'
 import './ChatPane.css'
 
@@ -46,7 +51,7 @@ type ChatMessage =
 
 interface ChatPaneProps {
   session: UserSession | null
-  harnessSession?: HarnessSession | null
+  harnessSession?: CopilotSession | null
   /** Called when UIAgent responds with OPEN_VIEW — switches the ERP tab */
   onViewRequest?: (view: NavTab) => void
 }

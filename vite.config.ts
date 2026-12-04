@@ -8,4 +8,7 @@ export default defineConfig({
     host: 'localhost',
     port: 5173,
   },
+  optimizeDeps: {
+    exclude: ['@mastra/core', '@mastra/mcp'],
+  },
 })

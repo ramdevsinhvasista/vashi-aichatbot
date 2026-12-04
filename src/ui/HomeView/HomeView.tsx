@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { CustomerProfile } from '../../harness/services/CustomerProfile/CustomerProfileService'
 import { fetchCustomerProfile } from '../../harness/services/CustomerProfile/CustomerProfileService'
-import type { HarnessSession } from '../../harness/Phase1/HarnessEngine'
-import { initializeCopilotHarness } from '../../harness/Phase1/HarnessEngine'
-import type { UserSession } from '../../harness/Phase1/tools/SessionTool'
+import { initializeCopilotWorkflow, type CopilotSession } from '../../harness/WorkflowGateway'
+import type { UserSession } from '../../harness/shared/SessionTool'
 import type { NavTab } from '../NavBar/NavBar'
-import { check11AmCutoffs } from '../../harness/Phase1/tools/CustomerProfileTool'
+import { check11AmCutoffs } from '../../harness/shared/copilotTypes'
 import './HomeView.css'
 
 // ── Cutoff badge ──────────────────────────────────────────────────────────────
@@ -35,7 +34,7 @@ function computeCutoffInfo(profile: CustomerProfile): CutoffInfo {
 
 interface HomeViewProps {
   session: UserSession
-  onHarnessReady?: (session: HarnessSession) => void
+  onHarnessReady?: (session: CopilotSession) => void
   onProfileReady?: (profile: CustomerProfile) => void
   onTabSwitch?: (tab: NavTab) => void
 }
@@ -161,7 +160,7 @@ export default function HomeView({ session, onHarnessReady, onProfileReady, onTa
       setProfile(data)
       setLoading(false)
       onProfileReady?.(data)                       // ← publish profile up to App
-      const harness = await initializeCopilotHarness(data)
+      const harness = await initializeCopilotWorkflow(data)
       if (signal.aborted) return
       onHarnessReady?.(harness)
     }

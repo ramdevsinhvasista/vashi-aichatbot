@@ -1,4 +1,4 @@
-import type { UserSession } from '../../harness/Phase1/tools/SessionTool'
+import type { UserSession } from '../../harness/shared/SessionTool'
 import './NavBar.css'
 
 export type NavTab = 'home' | 'orders' | 'months' | 'customers' | 'cart'

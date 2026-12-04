@@ -7,8 +7,8 @@
  */
 import { useState } from 'react'
 import './App.css'
-import type { HarnessSession } from './harness/Phase1/HarnessEngine'
-import { SessionTool, type UserSession } from './harness/Phase1/tools/SessionTool'
+import type { CopilotSession } from './harness/WorkflowGateway'
+import { SessionTool, type UserSession } from './harness/shared/SessionTool'
 import type { CustomerProfile } from './harness/services/CustomerProfile/CustomerProfileService'
 import ChatPane from './ui/ChatPane/ChatPane'
 import ConfirmDialog from './ui/ConfirmDialog/ConfirmDialog'
@@ -21,7 +21,7 @@ import TopBar from './ui/TopBar/TopBar'
 export default function App() {
   // SessionTool reads localStorage and enforces same-day expiry on init
   const [session, setSession]           = useState<UserSession | null>(() => SessionTool.getSession())
-  const [harnessSession, setHarnessSession] = useState<HarnessSession | null>(null)
+  const [harnessSession, setHarnessSession] = useState<CopilotSession | null>(null)
   const [profile, setProfile]           = useState<CustomerProfile | null>(null)
   const [modalOpen, setModalOpen]       = useState(false)
   const [logoutConfirm, setLogoutConfirm] = useState(false)
