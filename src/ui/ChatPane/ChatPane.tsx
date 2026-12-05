@@ -24,6 +24,7 @@ import type {
 } from '../../harness/shared/copilotTypes'
 import type { CopilotSession } from '../../harness/WorkflowGateway'
 import type { NavTab } from '../NavBar/NavBar'
+import type { LangTelemetry } from '../../localization/types'
 import { classifyLLMEligibility } from '../../harness/shared/copilotTypes'
 import '../shared.css'
 import './ChatPane.css'
@@ -45,6 +46,8 @@ type ChatMessage =
       feedback: FeedbackState
       /** Greeting bubble only — drives green/red CSS accent */
       cutoffAlert?: CutoffAlertLevel
+      /** Language Bridge telemetry — present when bridge processed this turn */
+      langTelemetry?: LangTelemetry
     }
 
 // ── Props ─────────────────────────────────────────────────────────────────────
@@ -79,6 +82,29 @@ function AssistantText({ text }: { text: string }) {
         <p key={i} className="chat-line"><RichText text={line} /></p>
       ))}
     </>
+  )
+}
+
+/** Language Bridge Proof-of-Work pill — sits in the footer row beside A2A traces. */
+function LangBridgePill({ t }: { t: LangTelemetry }) {
+  const isT1 = t.tier === 'TIER_1_OFFLINE'
+  const isT2 = t.tier === 'TIER_2_HYBRID'
+
+  const label = isT1
+    ? `LangBridge: Tier 1 Offline • ${t.primaryLanguage} (${Math.round(t.confidence * 100)}%) • ${t.bridgeLatencyMs}ms`
+    : isT2
+      ? `LangBridge: Tier 2 Hybrid • ${t.primaryLanguage} [${t.scriptStyle}] (${Math.round(t.confidence * 100)}%) • ${t.bridgeLatencyMs}ms`
+      : `LangBridge: English • ${t.bridgeLatencyMs}ms`
+
+  const tierClass = isT1 ? 'lb-tier-1' : isT2 ? 'lb-tier-2' : 'lb-tier-fallback'
+
+  return (
+    <span
+      className={`lb-pill ${tierClass}`}
+      title={`Canonical EN: "${t.candidateEnglish}"`}
+    >
+      {label}
+    </span>
   )
 }
 
@@ -364,6 +390,7 @@ export default function ChatPane({ session, harnessSession, onViewRequest }: Cha
           durationMs: response.durationMs,
           traces: newTraces,
           feedback: feedbackState,
+          langTelemetry: response.langTelemetry,
         },
       ])
 
@@ -534,7 +561,13 @@ export default function ChatPane({ session, harnessSession, onViewRequest }: Cha
                     durationMs={m.durationMs}
                   />
                   <AssistantText text={m.text} />
-                  {m.traces && <TracesPanel traces={m.traces} />}
+                  {/* Footer telemetry row — LangBridge pill + A2A traces pill side-by-side */}
+                  {(m.langTelemetry || (m.traces && m.traces.length > 0)) && (
+                    <div className="bubble-footer-row">
+                      {m.langTelemetry && <LangBridgePill t={m.langTelemetry} />}
+                      {m.traces && <TracesPanel traces={m.traces} />}
+                    </div>
+                  )}
                   {/* Feedback bar — only on the last assistant bubble.
                       Always rendered when reviewing (spinner stays visible during LLM call);
                       hidden via !isSending guard for the pending/answered states only. */}
@@ -554,6 +587,31 @@ export default function ChatPane({ session, harnessSession, onViewRequest }: Cha
         )}
         <div ref={bottomRef} />
       </div>
+
+      {/* Quick-Test chips — demo helpers for live presentation */}
+      {harnessSession && (
+        <div className="qt-chips-row">
+          {[
+            'What is the cut-off time?',
+            'What is my balance?',
+            'મારુ bકેટલું છે?',
+            'மારు balance ketluu chhe?',
+            'என் இருப்பு என்ன?',
+            'నా బ్యాలెన్స్ ఎంత?',
+            'Naa balance entha undi?',
+            'నా balance ఎంత ఉంది?',
+          ].map((chip) => (
+            <button
+              key={chip}
+              className="qt-chip"
+              disabled={isSending}
+              onClick={() => { setInput(chip); }}
+            >
+              {chip}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="chat-input-row">
         <input

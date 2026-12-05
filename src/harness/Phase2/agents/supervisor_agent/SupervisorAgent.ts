@@ -7,6 +7,7 @@ import { FINANCE_STATUS_AGENT_ID } from '../finance_status_agent/FinanceStatusAg
 import { ORDERS_AGENT_ID } from '../orders_agent/OrdersAgent';
 import { PROFILE_AGENT_ID } from '../profile_agent/ProfileAgent';
 import { GREETING_AGENT_ID } from '../greeting_agent/GreetingAgent';
+import { getTurnEnglish } from '../../../../localization/TurnContext';
 
 export const SUPERVISOR_AGENT_ID = 'supervisor-agent';
 
@@ -27,6 +28,44 @@ const DelegateOutputSchema = z.object({
     .describe('Tools invoked by the specialist agent and their outputs.'),
 });
 
+/**
+ * Strips the [LANG_VERIFY | ...] envelope that LanguageBridge.Tier2 prepends
+ * to supervisorAgent's prompt. Worker agents must receive only clean English.
+ *
+ * Example input (Tier 2 envelope):
+ *   "[LANG_VERIFY | lang=Gujarati | style=Romanized_CodeMixed | conf=0.72]
+ *    Raw: "Maru balance kettle chhe" | Draft: "What is my balance?". Instructions…"
+ * Returns: "What is my balance?"
+ *
+ * Falls back to the original string if no envelope pattern is found.
+ */
+function stripLangVerifyEnvelope(query: string): string {
+  const draftMatch = query.match(/Draft:\s*"([^"]+)"/)
+  if (draftMatch) return draftMatch[1].trim()
+  return query
+}
+
+/**
+ * Builds the guaranteed-English query for a worker agent.
+ *
+ * Priority order:
+ *   1. TurnContext — candidateEnglish from Python /ingress (bridge online)
+ *   2. stripLangVerifyEnvelope — regex extracts Draft from [LANG_VERIFY] envelope
+ *   3. English prefix fallback — prefixes the raw query so the worker agent
+ *      is explicitly instructed to respond in English even when PC-B is offline
+ *      and the LLM passed a non-English query argument.
+ */
+function resolveWorkerQuery(llmQuery: string): string {
+  const fromContext = getTurnEnglish()
+  if (fromContext) return fromContext                        // Priority 1
+
+  const stripped = stripLangVerifyEnvelope(llmQuery)
+  if (stripped !== llmQuery) return stripped                 // Priority 2 — envelope found
+
+  // Priority 3 — bridge offline AND no envelope: prefix to enforce English output
+  return `Respond strictly in canonical English only: ${llmQuery}`
+}
+
 function createDelegationTool(id: string, description: string, targetAgentId: string) {
   return createTool({
     id,
@@ -34,8 +73,13 @@ function createDelegationTool(id: string, description: string, targetAgentId: st
     inputSchema: DelegateInputSchema,
     outputSchema: DelegateOutputSchema,
     execute: async ({ query }) => {
+      // resolveWorkerQuery enforces English in all three scenarios:
+      //   1) bridge online  → TurnContext has candidateEnglish
+      //   2) bridge offline, Tier 2 turn → strip [LANG_VERIFY] Draft value
+      //   3) bridge offline, plain turn  → English prefix prepended
+      const cleanQuery = resolveWorkerQuery(query)
       const agent = agentRegistry.get(targetAgentId);
-      const res = await agent.generate(query);
+      const res = await agent.generate(cleanQuery);
 
       const rawToolCalls =
         (res as unknown as {
@@ -66,19 +110,19 @@ function createDelegationTool(id: string, description: string, targetAgentId: st
 
 const delegateToFinance = createDelegationTool(
   'delegate_to_finance',
-  'Delegate questions about account balance, security deposit, credit limit, or financial status.',
+  'Delegate questions about account balance, security deposit, credit limit, or financial status. CRITICAL: The query parameter passed to this tool MUST be written strictly in canonical English—never in Gujarati, Hindi, or any other language.',
   FINANCE_STATUS_AGENT_ID,
 );
 
 const delegateToOrders = createDelegationTool(
   'delegate_to_orders',
-  "Delegate questions about today's indent orders, product search, monthly order totals, or 11 AM cutoff status.",
+  "Delegate questions about today's indent orders, product search, monthly order totals, or 11 AM cutoff status. CRITICAL: The query parameter passed to this tool MUST be written strictly in canonical English—never in Gujarati, Hindi, or any other language.",
   ORDERS_AGENT_ID,
 );
 
 const delegateToProfile = createDelegationTool(
   'delegate_to_profile',
-  'Delegate questions about customer ID, distributor name, delivery route, city, or cutoff schedule.',
+  'Delegate questions about customer ID, distributor name, delivery route, city, or cutoff schedule. CRITICAL: The query parameter passed to this tool MUST be written strictly in canonical English—never in Gujarati, Hindi, or any other language.',
   PROFILE_AGENT_ID,
 );
 

@@ -5,6 +5,7 @@
 
 import type { CustomerProfile } from '../services/CustomerProfile/CustomerProfileService'
 import type { NavTab } from '../../ui/NavBar/NavBar'
+import type { LangTelemetry } from '../../localization/types'
 
 export type CutoffAlertLevel = 'none' | 'warning' | 'danger'
 
@@ -44,6 +45,8 @@ export interface TurnResponse {
     type: 'OPEN_VIEW'
     view: NavTab
   }
+  /** Populated when the Language Bridge processed this turn. Undefined if bridge offline. */
+  langTelemetry?: LangTelemetry
 }
 
 export interface ConversationTurn {

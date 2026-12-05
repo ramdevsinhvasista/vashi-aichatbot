@@ -20,6 +20,9 @@ import type {
   CutoffAlertLevel,
   TurnResponse,
 } from './shared/copilotTypes'
+import { languageBridge } from '../localization/LanguageBridge'
+import type { LangBridgeProfile, LangTelemetry } from '../localization/types'
+import { setTurnEnglish, clearTurnEnglish } from '../localization/TurnContext'
 
 export interface CopilotSession {
   initialGreeting: {
@@ -28,6 +31,7 @@ export interface CopilotSession {
     cutoffTimeDisplay: string
     minutesUntilCutoff: number
   }
+  /** sendMessage returns TurnResponse with langBridge field populated when translation was attempted. */
   sendMessage: (text: string) => Promise<TurnResponse>
   reviewLastAnswer: (originalQuery: string) => Promise<TurnResponse>
   getTurns: () => ConversationTurn[]
@@ -130,6 +134,26 @@ async function createPhase2Session(defaultAgentId: Phase2AgentId): Promise<Copil
       timestamp: new Date().toISOString(),
     } as unknown as ConversationTurn)
 
+    // ── Language Bridge: Ingress ─────────────────────────────────────────────
+    // Silently falls back to raw text if the translation server is unavailable.
+    let bridgeProfile: LangBridgeProfile | null = null
+    let agentPrompt = text
+    try {
+      bridgeProfile = await languageBridge.ingress(text)
+      agentPrompt   = bridgeProfile.agentPrompt
+    } catch (err) {
+      // Translation server offline — pass raw text, FALLBACK_ENGLISH telemetry
+      console.warn('[WorkflowGateway] LangBridge ingress failed — FALLBACK_ENGLISH mode.', err)
+    }
+
+    // Store canonical English for delegation tools — ONLY when bridgeProfile is set
+    // (i.e. the Python server responded). When offline, do NOT call setTurnEnglish()
+    // so getTurnEnglish() returns null and worker agents receive the raw supervisor
+    // query rather than the raw Gujarati user text.
+    if (bridgeProfile) {
+      setTurnEnglish(bridgeProfile.ingress.candidate_english)
+    }
+
     const start = performance.now()
     let reply = ''
     let totalTokens = 0
@@ -139,7 +163,7 @@ async function createPhase2Session(defaultAgentId: Phase2AgentId): Promise<Copil
       const res = await fetch(`${MASTRA_API_URL}/api/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, agentId: defaultAgentId }),
+        body: JSON.stringify({ message: agentPrompt, agentId: defaultAgentId }),
       })
       const data = (await res.json()) as {
         answer?: string
@@ -155,6 +179,49 @@ async function createPhase2Session(defaultAgentId: Phase2AgentId): Promise<Copil
     } catch (err) {
       reply = `Phase 2 server unreachable (${MASTRA_API_URL}). Run "npm run server".`
     }
+
+    // ── Language Bridge: Egress ──────────────────────────────────────────────
+    // Only localizes if ingress succeeded; otherwise the raw agent reply is used.
+    let langTelemetry: LangTelemetry
+    if (bridgeProfile) {
+      let egressLatencyMs = 0
+      try {
+        const localized = await languageBridge.egress(reply, bridgeProfile)
+        reply           = localized.final_response
+        egressLatencyMs = localized.total_latency_ms - bridgeProfile.ingress.latency_ms
+      } catch {
+        // Egress offline — surface raw agent reply
+      }
+
+      // Map LangBridgeProfile → flat LangTelemetry for the UI pill.
+      // candidateEnglish comes from ingress.candidate_english (always clean English),
+      // NOT agentPrompt (which may be the full [LANG_VERIFY] envelope for Tier 2).
+      const p = bridgeProfile.ingress
+      const rawTier = bridgeProfile.tier_used
+      langTelemetry = {
+        tier:             rawTier === 'TIER_1_OFFLINE_DIRECT' ? 'TIER_1_OFFLINE'
+                        : rawTier === 'TIER_2_SINGLE_PASS_HYBRID' ? 'TIER_2_HYBRID'
+                        : 'FALLBACK_ENGLISH',
+        primaryLanguage:  p.primary_language,
+        scriptStyle:      p.script_style,
+        confidence:       p.confidence,
+        bridgeLatencyMs:  Math.max(1, Math.round((p.latency_ms + egressLatencyMs) * 100) / 100),
+        candidateEnglish: p.candidate_english,
+      }
+    } else {
+      // Bridge offline — always produce a pill so ChatPane can render it
+      langTelemetry = {
+        tier:             'FALLBACK_ENGLISH',
+        primaryLanguage:  'English',
+        scriptStyle:      'English',
+        confidence:       1,
+        bridgeLatencyMs:  0,
+        candidateEnglish: text,
+      }
+    }
+
+    // Clear turn context so it doesn't bleed into the next turn
+    clearTurnEnglish()
 
     const durationMs = Math.round(performance.now() - start)
     lastTraces =
@@ -196,6 +263,7 @@ async function createPhase2Session(defaultAgentId: Phase2AgentId): Promise<Copil
       tokensUsed: totalTokens,
       durationMs,
       traces: lastTraces,
+      langTelemetry,
     } as unknown as TurnResponse
   }
 

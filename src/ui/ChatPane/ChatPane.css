@@ -74,6 +74,12 @@
   font-size: 11px;
 }
 
+/* When inside the footer row, suppress the top-margin so the pill and
+   traces badge sit flush on the same flex line. */
+.bubble-footer-row .trace-details {
+  margin-top: 0;
+}
+
 .trace-badge {
   display: flex;
   align-items: center;
@@ -446,4 +452,88 @@
 .chat-bubble.chat-bubble-cutoff-danger {
   border-left: 3px solid #ef4444;
   background: color-mix(in srgb, #ef4444 8%, var(--accent-bg, #fff0f0));
+}
+
+/* ── Bubble footer row — LangBridge pill + A2A traces pill side-by-side ─────── */
+
+.bubble-footer-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* ── Language Bridge Proof-of-Work pill ──────────────────────────────────────── */
+
+/*
+ * Inline pill — single <span> with border-radius badge styling.
+ * title attribute provides hover tooltip with canonical English.
+ */
+.lb-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  border-radius: 20px;
+  padding: 2px 9px;
+  white-space: nowrap;
+  cursor: default;
+  user-select: none;
+}
+
+/* Tier 1 — emerald/teal: fast offline path */
+.lb-tier-1 {
+  background: color-mix(in srgb, #10b981 14%, transparent);
+  color: #059669;
+  border: 1px solid color-mix(in srgb, #10b981 40%, transparent);
+}
+
+/* Tier 2 — warm amber: hybrid LLM path */
+.lb-tier-2 {
+  background: color-mix(in srgb, #f59e0b 14%, transparent);
+  color: #d97706;
+  border: 1px solid color-mix(in srgb, #f59e0b 40%, transparent);
+}
+
+/* Fallback — muted grey: English pass-through */
+.lb-tier-fallback {
+  background: color-mix(in srgb, var(--border) 40%, transparent);
+  color: var(--text);
+  opacity: 0.6;
+  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+/* ── Quick-Test demo chips ───────────────────────────────────────────────────── */
+
+.qt-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 20px 4px;
+  border-top: 1px dashed color-mix(in srgb, var(--border) 50%, transparent);
+  flex-shrink: 0;
+}
+
+.qt-chip {
+  background: none;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 11px;
+  color: var(--accent);
+  cursor: pointer;
+  transition: background 0.13s, border-color 0.13s;
+  white-space: nowrap;
+}
+
+.qt-chip:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: var(--accent);
+}
+
+.qt-chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }

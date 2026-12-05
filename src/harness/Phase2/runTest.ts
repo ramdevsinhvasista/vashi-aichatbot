@@ -1,7 +1,11 @@
 import 'dotenv/config';
 import { mastra } from '../../mastra/index';
+import { runMastraWalkthroughWithInput } from "../Phase2/runLangBridgeTest";
 
 async function runMastraWalkthrough() {
+  await runMastraWalkthroughWithInput('What is the cut-off time?');
+  return;
+  
   console.log('=== VAShi Implementation #1: Mastra Framework ===\n');
 
   // 1. Test BootstrapAgent (11:00 AM Cut-off & 1-to-M Tool Isolation check)
