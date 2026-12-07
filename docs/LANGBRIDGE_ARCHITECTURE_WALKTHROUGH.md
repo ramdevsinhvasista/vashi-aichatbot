@@ -10,7 +10,7 @@
 LangBridge intercepts every user message **before** it reaches the Mastra/Sarvam supervisor agent and **after** the agent responds. It detects the user's language offline, routes through one of two confidence tiers, and ensures all internal worker-agent calls stay 100% English while the final user-facing reply is delivered in the user's language.
 
 ```
-User Input (Gujarati / Hindi / English)
+User Input (Gujarati / Hindi / English / Tamil / Telugu)
     │
     ▼
 [1] ChatPane.tsx  handleSend()          ← UI entry point

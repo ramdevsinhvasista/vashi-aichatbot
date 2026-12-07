@@ -594,7 +594,7 @@ export default function ChatPane({ session, harnessSession, onViewRequest }: Cha
           {[
             'What is the cut-off time?',
             'What is my balance?',
-            'મારુ bકેટલું છે?',
+            'મારુ balance કેટલું છે?',
             'மારు balance ketluu chhe?',
             'என் இருப்பு என்ன?',
             'నా బ్యాలెన్స్ ఎంత?',
