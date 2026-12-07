@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { CustomerProfile } from '../../harness/services/CustomerProfile/CustomerProfileService'
 import { fetchCustomerProfile } from '../../harness/services/CustomerProfile/CustomerProfileService'
-import { initializeCopilotWorkflow, type CopilotSession } from '../../harness/WorkflowGateway'
+import { initializeCopilotWorkflow, type CopilotSession } from '../../harness/WorkflowGatewayV2'
 import type { UserSession } from '../../harness/shared/SessionTool'
 import type { NavTab } from '../NavBar/NavBar'
 import { check11AmCutoffs } from '../../harness/shared/copilotTypes'
@@ -26,10 +26,10 @@ interface CutoffInfo {
  */
 function computeCutoffInfo(profile: CustomerProfile): CutoffInfo {
   const { minutesUntilCutoff, isPastCutoff, display } = check11AmCutoffs(profile)
-  if (isPastCutoff)         return { status: 'exceeded', display: 'Cut-Off Exceeded' }
-  if (minutesUntilCutoff <= 10) return { status: 'critical',  display: display.cutoffTime }
-  if (minutesUntilCutoff <= 60) return { status: 'warning',   display: display.cutoffTime }
-  return                         { status: 'ok',       display: display.cutoffTime }
+  if (isPastCutoff) return { status: 'exceeded', display: 'Cut-Off Exceeded' }
+  if (minutesUntilCutoff <= 10) return { status: 'critical', display: display.cutoffTime }
+  if (minutesUntilCutoff <= 60) return { status: 'warning', display: display.cutoffTime }
+  return { status: 'ok', display: display.cutoffTime }
 }
 
 interface HomeViewProps {
@@ -76,15 +76,15 @@ function IndentPopup({
   const seen = new Set<string>()
   const items = isToday
     ? profile.customerProductDetails.filter((p) => {
-        if (seen.has(p.productName)) return false
-        seen.add(p.productName)
-        return true
-      })
+      if (seen.has(p.productName)) return false
+      seen.add(p.productName)
+      return true
+    })
     : profile.monthlyProductDetails
 
-  const totalQty    = isToday ? profile.dayQty    : profile.monthlyQty
-  const totalAmount = isToday ? profile.dayAmount  : profile.monthlyAmount
-  const title       = isToday ? "Today's Indent"  : 'Month to Date'
+  const totalQty = isToday ? profile.dayQty : profile.monthlyQty
+  const totalAmount = isToday ? profile.dayAmount : profile.monthlyAmount
+  const title = isToday ? "Today's Indent" : 'Month to Date'
 
   return (
     <div className="hv-popup-overlay" onClick={onClose}>
@@ -143,9 +143,9 @@ function IndentPopup({
 
 export default function HomeView({ session, onHarnessReady, onProfileReady, onTabSwitch }: HomeViewProps) {
   const [profile, setProfile] = useState<CustomerProfile | null>(null)
-  const [loading, setLoading]  = useState(true)
-  const [error, setError]      = useState<string | null>(null)
-  const [popup, setPopup]      = useState<PopupKind>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [popup, setPopup] = useState<PopupKind>(null)
   const [cutoffInfo, setCutoffInfo] = useState<CutoffInfo | null>(null)
 
   useEffect(() => {

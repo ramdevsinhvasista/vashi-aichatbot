@@ -140,7 +140,7 @@ async function createPhase2Session(defaultAgentId: Phase2AgentId): Promise<Copil
     let agentPrompt = text
     try {
       bridgeProfile = await languageBridge.ingress(text)
-      agentPrompt   = bridgeProfile.agentPrompt
+      agentPrompt = bridgeProfile.agentPrompt
     } catch (err) {
       // Translation server offline — pass raw text, FALLBACK_ENGLISH telemetry
       console.warn('[WorkflowGateway] LangBridge ingress failed — FALLBACK_ENGLISH mode.', err)
@@ -187,7 +187,7 @@ async function createPhase2Session(defaultAgentId: Phase2AgentId): Promise<Copil
       let egressLatencyMs = 0
       try {
         const localized = await languageBridge.egress(reply, bridgeProfile)
-        reply           = localized.final_response
+        reply = localized.final_response
         egressLatencyMs = localized.total_latency_ms - bridgeProfile.ingress.latency_ms
       } catch {
         // Egress offline — surface raw agent reply
@@ -199,23 +199,23 @@ async function createPhase2Session(defaultAgentId: Phase2AgentId): Promise<Copil
       const p = bridgeProfile.ingress
       const rawTier = bridgeProfile.tier_used
       langTelemetry = {
-        tier:             rawTier === 'TIER_1_OFFLINE_DIRECT' ? 'TIER_1_OFFLINE'
-                        : rawTier === 'TIER_2_SINGLE_PASS_HYBRID' ? 'TIER_2_HYBRID'
-                        : 'FALLBACK_ENGLISH',
-        primaryLanguage:  p.primary_language,
-        scriptStyle:      p.script_style,
-        confidence:       p.confidence,
-        bridgeLatencyMs:  Math.max(1, Math.round((p.latency_ms + egressLatencyMs) * 100) / 100),
+        tier: rawTier === 'TIER_1_OFFLINE_DIRECT' ? 'TIER_1_OFFLINE'
+          : rawTier === 'TIER_2_SINGLE_PASS_HYBRID' ? 'TIER_2_HYBRID'
+            : 'FALLBACK_ENGLISH',
+        primaryLanguage: p.primary_language,
+        scriptStyle: p.script_style,
+        confidence: p.confidence,
+        bridgeLatencyMs: Math.max(1, Math.round((p.latency_ms + egressLatencyMs) * 100) / 100),
         candidateEnglish: p.candidate_english,
       }
     } else {
       // Bridge offline — always produce a pill so ChatPane can render it
       langTelemetry = {
-        tier:             'FALLBACK_ENGLISH',
-        primaryLanguage:  'English',
-        scriptStyle:      'English',
-        confidence:       1,
-        bridgeLatencyMs:  0,
+        tier: 'FALLBACK_ENGLISH',
+        primaryLanguage: 'English',
+        scriptStyle: 'English',
+        confidence: 1,
+        bridgeLatencyMs: 0,
         candidateEnglish: text,
       }
     }
@@ -227,27 +227,27 @@ async function createPhase2Session(defaultAgentId: Phase2AgentId): Promise<Copil
     lastTraces =
       toolCalls.length > 0
         ? toolCalls.map((tc, idx) => {
-            const tr = toolResults[idx]
-            return {
-              from: defaultAgentId,
-              to: tc.toolName,
-              intent: tc.toolName,
-              durationMs,
-              status: 'ok' as const,
-              hop: `${defaultAgentId} → ${tc.toolName}`,
-              result: tr?.result,
-            }
-          })
+          const tr = toolResults[idx]
+          return {
+            from: defaultAgentId,
+            to: tc.toolName,
+            intent: tc.toolName,
+            durationMs,
+            status: 'ok' as const,
+            hop: `${defaultAgentId} → ${tc.toolName}`,
+            result: tr?.result,
+          }
+        })
         : [
-            {
-              from: 'WorkflowGateway',
-              to: defaultAgentId,
-              intent: 'PHASE2_MASTRA_GENERATE',
-              durationMs,
-              status: 'ok' as const,
-              hop: `WorkflowGateway → ${defaultAgentId}`,
-            },
-          ]
+          {
+            from: 'WorkflowGateway',
+            to: defaultAgentId,
+            intent: 'PHASE2_MASTRA_GENERATE',
+            durationMs,
+            status: 'ok' as const,
+            hop: `WorkflowGateway → ${defaultAgentId}`,
+          },
+        ]
 
     turns.push({
       id: `p2-asst-${Date.now()}`,
